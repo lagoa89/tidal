@@ -1,0 +1,12 @@
+{
+  "name": "tidal-website",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i input.css -o dist/styles.css --minify",
+    "build": "npm run build:css && cp index.html dist/ && cp -r assets dist/ && cp _headers dist/",
+    "dev": "tailwindcss -i input.css -o dist/styles.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

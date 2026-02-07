@@ -1,0 +1,27 @@
+[package]
+name = "tidal-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "HTTP management API for Tidal job scheduler"
+
+[dependencies]
+tidal-core = { path = "../tidal-core" }
+axum = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+askama = "0.12"
+tower-http = { version = "0.6", features = ["fs"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros", "rt-multi-thread"] }
+tower = { workspace = true }
+http-body-util = { workspace = true }
+tidal-storage-postgres = { path = "../tidal-storage-postgres" }
+sqlx = { workspace = true }

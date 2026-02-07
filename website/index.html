@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tidal — Reliable, Persistent Job Scheduling for Rust</title>
+  <meta name="description" content="Production-grade job scheduling for Rust. Cron, intervals, retries, distributed execution, and observability — powered by PostgreSQL, no Redis required.">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Tidal — Persistent Job Scheduling for Rust">
+  <meta property="og:description" content="Production-grade job scheduling for Rust. Cron, intervals, retries, distributed execution, and observability — powered by PostgreSQL.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/tidal-logo-512.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+
+  <!-- Preload logo -->
+  <link rel="preload" as="image" href="/assets/tidal-logo-512.png">
+
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-tidal-900 text-gray-100 antialiased">
+
+  <!-- Nav -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-tidal-900/95 backdrop-blur-sm border-b border-white/5">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <img src="/assets/tidal-icon-base.png" alt="Tidal logo" width="32" height="32" class="w-8 h-8">
+        <span class="text-xl font-bold tracking-tight text-white">Tidal</span>
+      </a>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors">Features</a>
+        <a href="#example" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors">Example</a>
+        <a href="#comparison" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors">Comparison</a>
+        <a href="https://docs.rs/tidal-sched" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors" target="_blank" rel="noopener">Docs</a>
+        <a href="https://github.com/tidalqueue/tidal" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://crates.io/crates/tidal-sched" class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-tidal-500 hover:bg-tidal-400 text-tidal-900 text-sm font-semibold rounded-lg transition-colors" target="_blank" rel="noopener">
+          crates.io
+        </a>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-400 hover:text-white" aria-label="Toggle menu">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 bg-tidal-900/98 backdrop-blur-sm">
+      <div class="px-4 py-4 flex flex-col gap-3">
+        <a href="#features" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors py-1">Features</a>
+        <a href="#example" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors py-1">Example</a>
+        <a href="#comparison" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors py-1">Comparison</a>
+        <a href="https://docs.rs/tidal-sched" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors py-1" target="_blank" rel="noopener">Docs</a>
+        <a href="https://github.com/tidalqueue/tidal" class="text-sm text-gray-400 hover:text-tidal-400 transition-colors py-1" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://crates.io/crates/tidal-sched" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-tidal-500 hover:bg-tidal-400 text-tidal-900 text-sm font-semibold rounded-lg transition-colors mt-2" target="_blank" rel="noopener">
+          crates.io
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="pt-32 pb-20 sm:pt-40 sm:pb-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-tidal-500/10 border border-tidal-500/20 rounded-full text-tidal-400 text-sm font-medium mb-8">
+          <span class="w-1.5 h-1.5 bg-tidal-400 rounded-full"></span>
+          Built for Rust &middot; Powered by PostgreSQL
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
+          Reliable, persistent<br>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-tidal-500 to-tidal-300">job scheduling</span> for Rust
+        </h1>
+
+        <p class="mt-6 text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          Durable, distributed, and observable. Cron, intervals, retries, dead-letter queues, and misfire policies &mdash; all backed by PostgreSQL. No Redis required.
+        </p>
+
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://docs.rs/tidal-sched" class="inline-flex items-center gap-2 px-6 py-3 bg-tidal-500 hover:bg-tidal-400 text-tidal-900 font-semibold rounded-lg transition-colors text-base" target="_blank" rel="noopener">
+            Get Started
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="https://github.com/tidalqueue/tidal" class="inline-flex items-center gap-2 px-6 py-3 border border-white/10 hover:border-white/25 text-white font-medium rounded-lg transition-colors text-base" target="_blank" rel="noopener">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Everything you need for background jobs</h2>
+          <p class="mt-4 text-lg text-gray-400 max-w-2xl mx-auto">Production-grade scheduling out of the box. No stitching together a dozen crates.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Feature 1 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Cron, Interval &amp; One-off</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Full cron expression support with timezone awareness. Recurring intervals. One-shot delayed jobs. All with the same clean API.</p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Misfire Policies</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Scheduler was down? Choose what happens: skip missed runs, fire immediately on recovery, or catch up sequentially. You decide.</p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Distributed Execution</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Run multiple instances safely. PostgreSQL <code class="text-tidal-300 text-xs">SELECT ... FOR UPDATE SKIP LOCKED</code> and advisory locks &mdash; no Redis needed.</p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Retry &amp; Dead Letter Queue</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Fixed, exponential backoff, or custom retry strategies. Jobs that exhaust retries land in the dead-letter queue for inspection.</p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Overlap Prevention &amp; Uniqueness</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Prevent concurrent runs of the same recurring job. Deduplicate enqueues with configurable uniqueness windows and keys.</p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="p-6 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-tidal-500/30 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-tidal-500/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-tidal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-2">Observability</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Structured logging via <code class="text-tidal-300 text-xs">tracing</code>. OpenTelemetry metrics. Lifecycle hooks for every job event. Built-in admin dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Code Example -->
+    <section id="example" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-black/20">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Define a job in minutes</h2>
+          <p class="mt-4 text-lg text-gray-400">Derive macros and a clean API mean less boilerplate, more productivity.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Job definition -->
+          <div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-gray-800/60 rounded-t-xl border border-white/[0.06] border-b-0">
+              <span class="text-xs text-gray-500">jobs/report.rs</span>
+            </div>
+            <div class="rounded-b-xl bg-gray-900/80 border border-white/[0.06] border-t-0 overflow-x-auto">
+              <pre class="p-4 text-sm leading-relaxed"><code><span class="code-keyword">use</span> tidal::prelude::<span class="code-punct">*</span>;
+
+<span class="code-macro">#[derive(Job, Serialize, Deserialize)]</span>
+<span class="code-macro">#[job(</span>
+    <span class="code-attribute">name</span> = <span class="code-string">"send_report"</span>,
+    <span class="code-attribute">retries</span> = <span class="code-number">3</span>,
+    <span class="code-attribute">timeout</span> = <span class="code-string">"30s"</span>,
+    <span class="code-attribute">overlap</span> = <span class="code-keyword">false</span>,
+<span class="code-macro">)]</span>
+<span class="code-keyword">struct</span> <span class="code-type">SendReport</span> {
+    customer_id: <span class="code-type">String</span>,
+    report_type: <span class="code-type">ReportType</span>,
+}
+
+<span class="code-macro">#[async_trait]</span>
+<span class="code-keyword">impl</span> <span class="code-type">Execute</span> <span class="code-keyword">for</span> <span class="code-type">SendReport</span> {
+    <span class="code-keyword">async fn</span> <span class="code-function">execute</span>(&amp;<span class="code-keyword">self</span>, ctx: &amp;<span class="code-type">JobContext</span>) -&gt; <span class="code-type">JobResult</span> {
+        ctx.<span class="code-function">check_cancelled</span>()?;
+        <span class="code-keyword">let</span> report = <span class="code-function">generate</span>(&amp;<span class="code-keyword">self</span>.customer_id).<span class="code-keyword">await</span>?;
+        <span class="code-function">send_email</span>(report).<span class="code-keyword">await</span>?;
+        <span class="code-type">Ok</span>(())
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Scheduler setup -->
+          <div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-gray-800/60 rounded-t-xl border border-white/[0.06] border-b-0">
+              <span class="text-xs text-gray-500">main.rs</span>
+            </div>
+            <div class="rounded-b-xl bg-gray-900/80 border border-white/[0.06] border-t-0 overflow-x-auto">
+              <pre class="p-4 text-sm leading-relaxed"><code><span class="code-macro">#[tokio::main]</span>
+<span class="code-keyword">async fn</span> <span class="code-function">main</span>() -&gt; <span class="code-type">Result</span>&lt;(), <span class="code-type">Box</span>&lt;<span class="code-keyword">dyn</span> <span class="code-type">Error</span>&gt;&gt; {
+    <span class="code-keyword">let</span> scheduler = <span class="code-type">Scheduler</span>::<span class="code-function">builder</span>()
+        .<span class="code-function">with_storage</span>(
+            <span class="code-type">PostgresStorage</span>::<span class="code-function">new</span>(<span class="code-string">"postgres://localhost/tidal"</span>)
+                .<span class="code-keyword">await</span>?
+        )
+        .<span class="code-function">with_queue</span>(<span class="code-type">Queue</span>::<span class="code-function">new</span>(<span class="code-string">"default"</span>).<span class="code-function">concurrency</span>(<span class="code-number">10</span>))
+        .<span class="code-function">with_queue</span>(<span class="code-type">Queue</span>::<span class="code-function">new</span>(<span class="code-string">"critical"</span>).<span class="code-function">concurrency</span>(<span class="code-number">20</span>))
+        .<span class="code-function">build</span>().<span class="code-keyword">await</span>?;
+
+    scheduler.<span class="code-function">register</span>::&lt;<span class="code-type">SendReport</span>&gt;();
+
+    <span class="code-comment">// Every weekday at 8am UTC</span>
+    scheduler.<span class="code-function">schedule</span>::&lt;<span class="code-type">SendReport</span>&gt;(
+        <span class="code-type">SendReport</span> {
+            customer_id: <span class="code-string">"acme-corp"</span>.<span class="code-function">into</span>(),
+            report_type: <span class="code-type">ReportType</span>::Daily,
+        },
+        <span class="code-type">Schedule</span>::<span class="code-function">cron</span>(<span class="code-string">"0 8 * * MON-FRI"</span>, <span class="code-type">Tz</span>::UTC)
+            .<span class="code-function">misfire_policy</span>(<span class="code-type">MisfirePolicy</span>::FireNow),
+    ).<span class="code-keyword">await</span>?;
+
+    scheduler.<span class="code-function">run</span>().<span class="code-keyword">await</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section id="comparison" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">How Tidal compares</h2>
+          <p class="mt-4 text-lg text-gray-400">Feature-complete from day one. No paid tiers for core functionality.</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-white/[0.06]">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="bg-white/[0.03]">
+                <th class="px-4 py-3 text-gray-400 font-medium text-xs uppercase tracking-wider whitespace-nowrap">Feature</th>
+                <th class="px-4 py-3 text-tidal-400 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">Tidal</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">tokio-cron</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">apalis</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">Hangfire</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">Sidekiq</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">Celery</th>
+                <th class="px-4 py-3 text-gray-500 font-medium text-xs uppercase tracking-wider whitespace-nowrap">BullMQ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.04]">
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Persistent storage</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Distributed execution</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Partial</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Retry with backoff</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Dead letter queue</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Misfire policies</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Overlap prevention</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Ent</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Job uniqueness</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Ent</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Progress reporting</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">OpenTelemetry</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Plugin</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Cancellation</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="px-4 py-3 text-gray-300 whitespace-nowrap">Dashboard / API</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-gray-600">&mdash;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-tidal-400">&#10003;</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Flower</td>
+                <td class="px-4 py-3 text-gray-500 text-xs">Board</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-xs text-gray-600 text-center"><strong class="text-gray-500">Ent</strong> = Enterprise/paid tier &middot; <strong class="text-gray-500">Plugin</strong> = via third-party plugin</p>
+      </div>
+    </section>
+
+    <!-- Getting Started -->
+    <section id="get-started" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-black/20">
+      <div class="max-w-2xl mx-auto text-center">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Get started in seconds</h2>
+        <p class="mt-4 text-lg text-gray-400">Add Tidal to your project and start scheduling jobs.</p>
+
+        <div class="mt-10 bg-gray-900/80 rounded-xl border border-white/[0.06] p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs text-gray-500">Terminal</span>
+          </div>
+          <div class="text-left font-mono text-sm">
+            <span class="text-gray-500">$</span> <span class="text-tidal-300">cargo add</span> <span class="text-gray-200">tidal-sched</span>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://docs.rs/tidal-sched" class="inline-flex items-center gap-2 px-6 py-3 bg-tidal-500 hover:bg-tidal-400 text-tidal-900 font-semibold rounded-lg transition-colors" target="_blank" rel="noopener">
+            Read the Docs
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="https://github.com/tidalqueue/tidal" class="inline-flex items-center gap-2 px-6 py-3 border border-white/10 hover:border-white/25 text-white font-medium rounded-lg transition-colors" target="_blank" rel="noopener">
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/[0.06] py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <img src="/assets/tidal-icon-base.png" alt="Tidal" width="24" height="24" class="w-6 h-6 opacity-50">
+        <span class="text-sm text-gray-500">Licensed under MIT / Apache-2.0</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="https://docs.rs/tidal-sched" class="text-sm text-gray-500 hover:text-tidal-400 transition-colors" target="_blank" rel="noopener">docs.rs</a>
+        <a href="https://crates.io/crates/tidal-sched" class="text-sm text-gray-500 hover:text-tidal-400 transition-colors" target="_blank" rel="noopener">crates.io</a>
+        <a href="https://github.com/tidalqueue/tidal" class="text-sm text-gray-500 hover:text-tidal-400 transition-colors" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile nav toggle — only JS on the page -->
+  <script>
+    document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+  </script>
+</body>
+</html>

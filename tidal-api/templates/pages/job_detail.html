@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Job {{ job.id|short_id }} -- Tidal Admin{% endblock %}
+{% block page_title %}Job Detail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  {# ── Back link ── #}
+  <a href="/admin/jobs" class="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-tidal-600 dark:hover:text-tidal-400 transition-colors">
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+    </svg>
+    Back to Jobs
+  </a>
+
+  {# ── Header with title and state ── #}
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">{{ job.job_type }}</h2>
+      {% if job.state.as_str() == "scheduled" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Scheduled
+        </span>
+      {% else if job.state.as_str() == "enqueued" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Enqueued
+        </span>
+      {% else if job.state.as_str() == "running" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+          Running
+        </span>
+      {% else if job.state.as_str() == "completed" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Completed
+        </span>
+      {% else if job.state.as_str() == "retrying" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Retrying
+        </span>
+      {% else if job.state.as_str() == "failed" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Failed
+        </span>
+      {% else if job.state.as_str() == "dead_letter" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Dead Letter
+        </span>
+      {% else if job.state.as_str() == "cancelled" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 dark:bg-slate-700/30 dark:text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Cancelled
+        </span>
+      {% else if job.state.as_str() == "skipped" %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Skipped
+        </span>
+      {% endif %}
+    </div>
+    {# Action buttons #}
+    <div class="flex items-center gap-2">
+      {% if job.state.as_str() == "running" || job.state.as_str() == "enqueued" || job.state.as_str() == "scheduled" %}
+        <form method="post" action="/admin/jobs/{{ job.id }}/cancel">
+          <button type="submit" class="btn-danger">
+            <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
+            </svg>
+            Cancel Job
+          </button>
+        </form>
+      {% endif %}
+      {% if job.state.as_str() == "failed" || job.state.as_str() == "dead_letter" %}
+        <form method="post" action="/admin/jobs/{{ job.id }}/retry">
+          <button type="submit" class="btn-primary">
+            <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
+            </svg>
+            Retry Job
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Two-column layout ── #}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    {# Left column: Job info #}
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Job Information</h3>
+      </div>
+      <div class="px-5 py-4">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">ID</dt>
+            <dd class="text-sm font-mono text-slate-900 dark:text-slate-100 break-all">{{ job.id }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Queue</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">{{ job.queue }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Priority</dt>
+            <dd class="text-sm font-mono text-slate-900 dark:text-slate-100">{{ job.priority }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Schedule Type</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">{{ job.schedule_type }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Schedule Expression</dt>
+            <dd class="text-sm font-mono text-slate-900 dark:text-slate-100">
+              {% match job.schedule_expr %}{% when Some with (expr) %}{{ expr }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Attempt</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">{{ job.attempt }} / {{ job.max_retries }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Worker ID</dt>
+            <dd class="text-sm font-mono text-slate-900 dark:text-slate-100">
+              {% match job.worker_id %}{% when Some with (w) %}{{ w }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Schedule ID</dt>
+            <dd class="text-sm font-mono text-slate-900 dark:text-slate-100">
+              {% match job.schedule_id %}{% when Some with (sid) %}{{ sid }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Created</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">{{ job.created_at|format_time }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Updated</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">{{ job.updated_at|format_time }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Started</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">
+              {% match job.started_at %}{% when Some with (t) %}{{ t|format_time }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Completed</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">
+              {% match job.completed_at %}{% when Some with (t) %}{{ t|format_time }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Next Run</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">
+              {% match job.next_run_at %}{% when Some with (t) %}{{ t|format_time }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Last Run</dt>
+            <dd class="text-sm text-slate-900 dark:text-slate-100">
+              {% match job.last_run_at %}{% when Some with (t) %}{{ t|format_time }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    {# Right column: Job data #}
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Job Data</h3>
+      </div>
+      <div class="p-5">
+        <pre class="bg-slate-900 text-slate-300 rounded-lg p-4 text-sm font-mono overflow-x-auto leading-relaxed max-h-96 overflow-y-auto">{{ job.job_data|pretty_json }}</pre>
+      </div>
+    </div>
+  </div>
+
+  {# ── Error section (conditional) ── #}
+  {% match job.last_error %}
+  {% when Some with (error) %}
+  <div class="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/50 rounded-xl p-5">
+    <div class="flex items-start gap-3">
+      <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+      </svg>
+      <div>
+        <h3 class="text-sm font-semibold text-red-800 dark:text-red-300 mb-1">Last Error</h3>
+        <p class="text-sm text-red-700 dark:text-red-400 font-mono whitespace-pre-wrap break-words">{{ error }}</p>
+      </div>
+    </div>
+  </div>
+  {% when None %}
+  {% endmatch %}
+
+  {# ── Execution History ── #}
+  <section>
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-sm font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Execution History</h3>
+    </div>
+    {% if executions.is_empty() %}
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl">
+      <div class="flex flex-col items-center justify-center py-12 text-slate-400 dark:text-slate-500">
+        <svg class="w-8 h-8 mb-2" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+        <span class="text-sm">No execution history yet</span>
+      </div>
+    </div>
+    {% else %}
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl overflow-hidden">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Attempt</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Worker</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Started</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Completed</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Duration</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</th>
+            <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exec in executions %}
+          <tr class="border-b border-slate-200 dark:border-slate-700 even:bg-slate-50 dark:even:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+            <td class="px-4 py-3 text-sm font-mono text-slate-900 dark:text-slate-100">#{{ exec.attempt }}</td>
+            <td class="px-4 py-3 text-sm font-mono text-slate-600 dark:text-slate-400 truncate max-w-[160px]">{{ exec.worker_id }}</td>
+            <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">{{ exec.started_at|format_time }}</td>
+            <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
+              {% match exec.completed_at %}{% when Some with (t) %}{{ t|format_time }}{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </td>
+            <td class="px-4 py-3 text-sm font-mono text-slate-600 dark:text-slate-400">
+              {% match exec.duration_ms %}
+              {% when Some with (ms) %}
+                {{ ms }}ms
+              {% when None %}
+                <span class="text-slate-400 dark:text-slate-500">&mdash;</span>
+              {% endmatch %}
+            </td>
+            <td class="px-4 py-3">
+              {% if exec.state == "completed" %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                  Completed
+                </span>
+              {% else if exec.state == "failed" %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                  Failed
+                </span>
+              {% else if exec.state == "running" %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+                  Running
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-600 dark:bg-slate-700/30 dark:text-slate-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                  {{ exec.state }}
+                </span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400 max-w-xs truncate">
+              {% match exec.error %}{% when Some with (err) %}<span class="text-red-600 dark:text-red-400" title="{{ err }}">{{ err }}</span>{% when None %}<span class="text-slate-400 dark:text-slate-500">&mdash;</span>{% endmatch %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

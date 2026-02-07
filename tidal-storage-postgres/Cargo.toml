@@ -1,0 +1,26 @@
+[package]
+name = "tidal-storage-postgres"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "PostgreSQL storage backend for Tidal job scheduler"
+
+[dependencies]
+tidal-core = { path = "../tidal-core" }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tidal-test-support = { path = "../tidal-test-support" }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

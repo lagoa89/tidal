@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Syntax highlighting for code blocks — zero JS */
+  .code-keyword { color: #c792ea; }
+  .code-type { color: #ffcb6b; }
+  .code-string { color: #c3e88d; }
+  .code-comment { color: #546e7a; font-style: italic; }
+  .code-function { color: #82aaff; }
+  .code-macro { color: #89ddff; }
+  .code-attribute { color: #ffcb6b; }
+  .code-lifetime { color: #f78c6c; }
+  .code-number { color: #f78c6c; }
+  .code-punct { color: #89ddff; }
+}

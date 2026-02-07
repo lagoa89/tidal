@@ -1,0 +1,26 @@
+[package]
+name = "tidal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "A persistent, distributed job scheduler for Rust"
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tidal-core = { path = "../tidal-core" }
+tidal-macros = { path = "../tidal-macros" }
+
+# Optional feature-gated backends/extensions
+tidal-storage-postgres = { path = "../tidal-storage-postgres", optional = true }
+tidal-api = { path = "../tidal-api", optional = true }
+
+[features]
+default = ["postgres"]
+postgres = ["dep:tidal-storage-postgres"]
+api = ["dep:tidal-api"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
