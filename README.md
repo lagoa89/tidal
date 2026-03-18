@@ -550,6 +550,30 @@ cargo test --workspace
 cargo run --example basic_scheduler
 ```
 
+#### Running the Admin UI locally
+
+```bash
+# Build the admin CSS
+cd tidal-api
+npm install
+npm run build:css
+
+# Run the admin server (from the repo root)
+cd ..
+cargo run --example admin_server
+```
+
+#### Building and serving the website
+
+```bash
+cd website
+npm install
+npm run build
+npx serve dist
+```
+
+This builds the TailwindCSS styles, copies assets into `dist/`, and serves the site locally (typically at http://localhost:3000).
+
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT License](LICENSE-MIT) at your option.
