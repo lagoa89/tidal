@@ -7,12 +7,12 @@
 <div class="space-y-6">
 
   {# ── Warning banner ── #}
-  <div class="bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-800/50 rounded-xl p-4">
+  <div class="glass-alert glass-alert-rose">
     <div class="flex items-center gap-3">
-      <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
       </svg>
-      <p class="text-sm text-rose-700 dark:text-rose-300 font-medium">
+      <p class="text-sm text-rose-300 font-medium">
         These jobs have exhausted all retries and require manual intervention.
       </p>
     </div>
@@ -20,48 +20,48 @@
 
   {# ── Results count ── #}
   <div class="flex items-center justify-between">
-    <p class="text-sm text-slate-500 dark:text-slate-400">
+    <p class="text-sm lg-text-2">
       {{ total }} dead-letter job{% if total != 1 %}s{% endif %}
     </p>
   </div>
 
   {# ── Dead letter table ── #}
-  <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl overflow-hidden">
-    <table class="w-full text-left">
+  <div class="glass overflow-hidden">
+    <table class="glass-table w-full text-left">
       <thead>
-        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">ID</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Type</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Queue</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Attempts</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Last Error</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Failed At</th>
-          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Actions</th>
+        <tr>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">ID</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Type</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Queue</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Attempts</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Last Error</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Failed At</th>
+          <th class="px-4 py-3 text-xs font-medium uppercase tracking-wide lg-text-2">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for job in jobs %}
-        <tr class="border-b border-slate-200 dark:border-slate-700 even:bg-slate-50 dark:even:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+        <tr>
           <td class="px-4 py-3">
-            <a href="/admin/jobs/{{ job.id }}" class="text-tidal-600 dark:text-tidal-400 hover:underline font-mono text-sm">{{ job.id|short_id }}</a>
+            <a href="/admin/jobs/{{ job.id }}" class="lg-link font-mono text-sm">{{ job.id|short_id }}</a>
           </td>
-          <td class="px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100">{{ job.job_type }}</td>
-          <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">{{ job.queue }}</td>
-          <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">{{ job.attempt }} / {{ job.max_retries }}</td>
-          <td class="px-4 py-3 text-sm text-red-600 dark:text-red-400 max-w-xs truncate">
+          <td class="px-4 py-3 text-sm font-medium lg-text">{{ job.job_type }}</td>
+          <td class="px-4 py-3 text-sm lg-text-2">{{ job.queue }}</td>
+          <td class="px-4 py-3 text-sm lg-text-2">{{ job.attempt }} / {{ job.max_retries }}</td>
+          <td class="px-4 py-3 text-sm text-red-400 max-w-xs truncate">
             {% match job.last_error %}
             {% when Some with (err) %}
               <span title="{{ err }}">{{ err }}</span>
             {% when None %}
-              <span class="text-slate-400 dark:text-slate-500">&mdash;</span>
+              <span class="lg-text-3">&mdash;</span>
             {% endmatch %}
           </td>
-          <td class="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{{ job.updated_at|time_ago }}</td>
+          <td class="px-4 py-3 text-sm lg-text-3">{{ job.updated_at|time_ago }}</td>
           <td class="px-4 py-3">
             <div class="flex items-center gap-2">
-              <a href="/admin/jobs/{{ job.id }}" class="text-xs text-tidal-600 dark:text-tidal-400 hover:underline font-medium">View</a>
+              <a href="/admin/jobs/{{ job.id }}" class="text-xs lg-link font-medium">View</a>
               <form method="post" action="/admin/jobs/{{ job.id }}/retry" class="inline">
-                <button type="submit" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium">Retry</button>
+                <button type="submit" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium">Retry</button>
               </form>
             </div>
           </td>
@@ -69,7 +69,7 @@
         {% endfor %}
         {% if jobs.is_empty() %}
         <tr>
-          <td colspan="7" class="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
+          <td colspan="7" class="px-4 py-12 text-center lg-text-3">
             <div class="flex flex-col items-center gap-2">
               <svg class="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -86,20 +86,20 @@
   {# ── Pagination ── #}
   {% if total_pages > 1 %}
   <nav class="flex items-center justify-between" aria-label="Pagination">
-    <p class="text-sm text-slate-500 dark:text-slate-400">
+    <p class="text-sm lg-text-2">
       Page {{ page }} of {{ total_pages }}
     </p>
     <div class="flex items-center gap-2">
       {% if page > 1 %}
         <a href="/admin/dead-letter?page={{ page - 1 }}"
-           class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+           class="glass-page-btn">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
           </svg>
           Previous
         </a>
       {% else %}
-        <span class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-not-allowed">
+        <span class="glass-page-btn opacity-40 cursor-not-allowed">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
           </svg>
@@ -109,14 +109,14 @@
 
       {% if page < total_pages %}
         <a href="/admin/dead-letter?page={{ page + 1 }}"
-           class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+           class="glass-page-btn">
           Next
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
           </svg>
         </a>
       {% else %}
-        <span class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-not-allowed">
+        <span class="glass-page-btn opacity-40 cursor-not-allowed">
           Next
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />

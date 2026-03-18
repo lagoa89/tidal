@@ -9,6 +9,7 @@ description = "Core traits, types, and scheduler engine for Tidal job scheduler"
 
 [dependencies]
 tokio = { workspace = true }
+tokio-util = { workspace = true }
 async-trait = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

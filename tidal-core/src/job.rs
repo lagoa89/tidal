@@ -2,7 +2,8 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::error::JobResult;
+use crate::cancellation::CancellationToken;
+use crate::error::{JobError, JobResult};
 
 /// Unique identifier for a job.
 pub type JobId = Uuid;
@@ -134,6 +135,47 @@ pub struct JobContext {
     pub scheduled_at: DateTime<Utc>,
     pub started_at: DateTime<Utc>,
     pub worker_id: String,
+    pub cancellation_token: CancellationToken,
+}
+
+impl JobContext {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        job_id: JobId,
+        job_type: String,
+        attempt: u32,
+        queue: String,
+        scheduled_at: DateTime<Utc>,
+        started_at: DateTime<Utc>,
+        worker_id: String,
+        cancellation_token: CancellationToken,
+    ) -> Self {
+        Self {
+            job_id,
+            job_type,
+            attempt,
+            queue,
+            scheduled_at,
+            started_at,
+            worker_id,
+            cancellation_token,
+        }
+    }
+
+    /// Check if this job has been cancelled. Returns `Err(JobError::Cancelled)`
+    /// if the cancellation token has been triggered.
+    pub fn check_cancelled(&self) -> Result<(), JobError> {
+        if self.cancellation_token.is_cancelled() {
+            Err(JobError::Cancelled)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Returns a future that completes when this job is cancelled.
+    pub async fn cancelled(&self) {
+        self.cancellation_token.cancelled().await;
+    }
 }
 
 /// Trait for types that can be executed as jobs.

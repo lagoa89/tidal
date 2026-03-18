@@ -7,16 +7,16 @@
 <div class="space-y-6">
 
   <div class="flex items-center justify-between">
-    <p class="text-sm text-slate-500 dark:text-slate-400">
+    <p class="text-sm lg-text-2">
       {{ queues.len() }} queue{% if queues.len() != 1 %}s{% endif %}
     </p>
-    <span class="text-xs text-slate-400 dark:text-slate-500">Auto-refreshes every 10s</span>
+    <span class="text-xs lg-text-3">Auto-refreshes every 10s</span>
   </div>
 
   {# ── Queue cards (HTMX polled) ── #}
   <div hx-get="/admin/partials/queues" hx-trigger="every 10s" hx-swap="innerHTML">
     {% if queues.is_empty() %}
-    <div class="flex flex-col items-center justify-center py-16 text-slate-400 dark:text-slate-500">
+    <div class="flex flex-col items-center justify-center py-16 lg-text-3">
       <svg class="w-10 h-10 mb-3" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L12 12.75 6.429 9.75m11.142 0 4.179 2.25-9.75 5.25-9.75-5.25 4.179-2.25" />
       </svg>
@@ -26,35 +26,35 @@
     {% else %}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for queue in queues %}
-      <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 hover:shadow-md transition-shadow">
+      <div class="glass-sm hover:scale-[1.02] transition-transform duration-200">
         <div class="flex items-center justify-between mb-4">
-          <a href="/admin/jobs?queue={{ queue.queue }}" class="text-base font-semibold text-slate-900 dark:text-slate-100 hover:text-tidal-600 dark:hover:text-tidal-400 transition-colors">
+          <a href="/admin/jobs?queue={{ queue.queue }}" class="text-base font-semibold lg-text hover:text-white transition-colors">
             {{ queue.queue }}
           </a>
-          <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <svg class="w-4 h-4 lg-text-3" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
           </svg>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Enqueued</span>
-            <span class="ml-auto text-sm font-semibold text-slate-900 dark:text-slate-100">{{ queue.enqueued }}</span>
+            <span class="text-xs lg-text-3">Enqueued</span>
+            <span class="ml-auto text-sm font-semibold lg-text">{{ queue.enqueued }}</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Running</span>
-            <span class="ml-auto text-sm font-semibold text-slate-900 dark:text-slate-100">{{ queue.running }}</span>
+            <span class="text-xs lg-text-3">Running</span>
+            <span class="ml-auto text-sm font-semibold lg-text">{{ queue.running }}</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Scheduled</span>
-            <span class="ml-auto text-sm font-semibold text-slate-900 dark:text-slate-100">{{ queue.scheduled }}</span>
+            <span class="text-xs lg-text-3">Scheduled</span>
+            <span class="ml-auto text-sm font-semibold lg-text">{{ queue.scheduled }}</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-red-500"></span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Failed</span>
-            <span class="ml-auto text-sm font-semibold text-slate-900 dark:text-slate-100">{{ queue.failed }}</span>
+            <span class="text-xs lg-text-3">Failed</span>
+            <span class="ml-auto text-sm font-semibold lg-text">{{ queue.failed }}</span>
           </div>
         </div>
       </div>

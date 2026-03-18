@@ -24,3 +24,12 @@ api = ["dep:tidal-api"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tidal-test-support = { path = "../tidal-test-support" }

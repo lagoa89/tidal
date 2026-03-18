@@ -353,14 +353,18 @@ fn payment_jobs() -> Vec<StoredJob> {
 fn maintenance_jobs() -> Vec<StoredJob> {
     vec![
         // Session cleanup — every 15 minutes
-        Seed::new("cleanup_expired_sessions", "maintenance", JobState::Scheduled)
-            .priority(1)
-            .cron("*/15 * * * *", "session-cleanup")
-            .data(json!({"max_age_hours": 24}))
-            .created_ago(Duration::days(90))
-            .last_run_ago(Duration::minutes(8))
-            .next_run_in(Duration::minutes(7))
-            .build(),
+        Seed::new(
+            "cleanup_expired_sessions",
+            "maintenance",
+            JobState::Scheduled,
+        )
+        .priority(1)
+        .cron("*/15 * * * *", "session-cleanup")
+        .data(json!({"max_age_hours": 24}))
+        .created_ago(Duration::days(90))
+        .last_run_ago(Duration::minutes(8))
+        .next_run_in(Duration::minutes(7))
+        .build(),
         // Data vacuum — daily at 3am
         Seed::new("vacuum_old_data", "maintenance", JobState::Scheduled)
             .priority(2)

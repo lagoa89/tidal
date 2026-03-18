@@ -16,3 +16,6 @@ pub mod scheduler;
 pub mod storage;
 pub mod uniqueness;
 pub mod worker;
+
+#[cfg(test)]
+pub(crate) mod test_support;
